@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Website Kelulusan SMP</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+
+body{
+    font-family: Arial;
+    background:#f2f2f2;
+    margin:0;
+    padding:0;
+}
+
+.container{
+    width:90%;
+    max-width:700px;
+    margin:40px auto;
+    background:white;
+    padding:30px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+h1,h2{
+    text-align:center;
+}
+
+.upload-box{
+    border:2px dashed #999;
+    padding:20px;
+    text-align:center;
+    margin-bottom:20px;
+    border-radius:10px;
+    background:#fafafa;
+}
+
+input[type=text]{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:5px;
+    border:1px solid #ccc;
+    font-size:16px;
+    box-sizing:border-box;
+}
+
+input[type=file]{
+    margin-top:10px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:15px;
+    background:green;
+    color:white;
+    border:none;
+    border-radius:5px;
+    font-size:16px;
+    cursor:pointer;
+    box-sizing:border-box;
+}
+
+button:hover{
+    background:darkgreen;
+}
+
+#hasil{
+    margin-top:20px;
+    padding:20px;
+    border-radius:10px;
+    background:#f9f9f9;
+    font-size:18px;
+}
+
+.success{
+    color:green;
+    font-weight:bold;
+}
+
+.fail{
+    color:red;
+    font-weight:bold;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table th, table td{
+    border:1px solid #ccc;
+    padding:10px;
+    text-align:left;
+}
+
+table th{
+    background:#eee;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>PENGUMUMAN KELULUSAN</h1>
+<h2>SMPN 3 TEKARANG</h2>
+<p style="text-align:center;">
+Tahun Ajaran 2025/2026
+</p>
+
+<div class="upload-box">
+
+<h3>Upload Data Excel</h3>
+
+<input type="file" id="excelFile" accept=".xlsx,.xls">
+
+</div>
+
+<hr>
+
+<h3>Cek Kelulusan</h3>
+
+<input type="text" id="nisn" placeholder="Masukkan NISN">
+
+<button onclick="cekKelulusan()">
+CEK HASIL
+</button>
+
+<div id="hasil"></div>
+
+<table id="previewTable">
+<thead>
+<tr>
+<th>NISN</th>
+<th>Nama</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+</div>
+
+<script>
+
+let dataSiswa = [];
+
+document.getElementById('excelFile').addEventListener('change', handleFile, false);
+
+function handleFile(e){
+
+    const file = e.target.files[0];
+
+    const reader = new FileReader();
+
+    reader.onload = function(event){
+
+        const data = new Uint8Array(event.target.result);
+
+        const workbook = XLSX.read(data, {type:'array'});
+
+        const sheetName = workbook.SheetNames[0];
+
+        const worksheet = workbook.Sheets[sheetName];
+
+        dataSiswa = XLSX.utils.sheet_to_json(worksheet);
+
+        tampilkanPreview();
+
+        alert("Data Excel berhasil diupload!");
+
+    };
+
+    reader.readAsArrayBuffer(file);
+
+}
+
+function tampilkanPreview(){
+
+    let tbody = document.querySelector("#previewTable tbody");
+
+    tbody.innerHTML = "";
+
+    dataSiswa.forEach(function(item){
+
+        let row = `
+        <tr>
+            <td>${item.NISN}</td>
+            <td>${item.NAMA}</td>
+            <td>${item.STATUS}</td>
+        </tr>
+        `;
+
+        tbody.innerHTML += row;
+
+    });
+
+}
+
+function cekKelulusan(){
+
+    let nisnInput = document.getElementById("nisn").value;
+
+    let hasil = document.getElementById("hasil");
+
+    let siswa = dataSiswa.find(
+        s => String(s.NISN) === String(nisnInput)
+    );
+
+    if(siswa){
+
+        hasil.innerHTML = `
+        <h3>HASIL KELULUSAN</h3>
+
+        <p>
+        <b>Nama :</b> ${siswa.NAMA}
+        </p>
+
+        <p>
+        <b>NISN :</b> ${siswa.NISN}
+        </p>
+
+        <p class="success">
+        ${siswa.STATUS}
+        </p>
+        `;
+
+    }else{
+
+        hasil.innerHTML = `
+        <p class="fail">
+        Data tidak ditemukan
+        </p>
+        `;
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
